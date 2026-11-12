@@ -44,8 +44,8 @@ function CertList() {
       const hash = await sha256(certPayload(c));
       const r = await issueCertificateOnChain({ code: c.code, hash, wallet, type: "Pencatatan sertifikat" });
       certStore.update(c.code, { hash, txId: r.signature, wallet, timestamp: r.blockTime ?? new Date().toISOString(), status: "valid" });
-      toast.success(`${c.code} terkonfirmasi di Devnet`, { description: `Biaya jaringan ${r.fee.toFixed(6)} SOL` });
-    } catch (e) { toast.error(e instanceof Error ? e.message : "Transaksi gagal"); }
+      toast.success(`${c.code} terkonfirmasi di Devnet`, { description: `Transaction confirmed · biaya ${r.fee.toFixed(6)} SOL · saldo ${r.before.toFixed(6)} → ${r.after.toFixed(6)} SOL` });
+    } catch (e) { toast.error(e instanceof Error && (e as {kind?:string}).kind === "rejected" ? "Transaction rejected" : "Transaction failed", { description: e instanceof Error ? e.message : undefined }); }
     finally { setBusyCode(null); }
   }
 
