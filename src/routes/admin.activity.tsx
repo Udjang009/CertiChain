@@ -63,9 +63,9 @@ function ActivityPage() {
       </div>
       {acts.length === 0 ? <EmptyState title="Belum ada riwayat" desc="Terbitkan atau catat sertifikat. Setiap transaksi hanya membayar biaya jaringan Devnet." /> : (
         <div className="card-surface overflow-x-auto">
-          <table className="w-full min-w-[1000px] text-sm">
+          <table className="w-full min-w-[1150px] text-sm">
             <thead className="bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground">
-              <tr>{["ID Sertifikat", "Hash", "Wallet penerbit", "Signature", "Timestamp", "Jaringan", "Status", "Biaya", "Explorer"].map((h) => <th key={h} className="px-3 py-3 font-medium">{h}</th>)}</tr>
+              <tr>{["ID Sertifikat", "Hash", "Wallet penerbit", "Signature", "Timestamp", "Jaringan", "Status", "Biaya", "Saldo sebelum → sesudah", "Explorer"].map((h) => <th key={h} className="px-3 py-3 font-medium">{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y">
               {acts.map((a) => (
@@ -81,7 +81,8 @@ function ActivityPage() {
                     {a.error && <div className="mt-1 max-w-[180px] text-xs text-muted-foreground">{a.error}</div>}
                   </td>
                   <td className="px-3 py-3 font-mono text-xs">{a.fee != null ? `-${a.fee.toFixed(6)}` : "—"}</td>
-                  <td className="px-3 py-3">{a.signature ? <a href={explorerTx(a.signature)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium hover:underline">Buka <ExternalLink className="h-3 w-3" /></a> : "—"}</td>
+                  <td className="px-3 py-3 whitespace-nowrap font-mono text-xs">{a.balanceBefore != null && a.balanceAfter != null ? `${a.balanceBefore.toFixed(6)} → ${a.balanceAfter.toFixed(6)}` : "—"}</td>
+                  <td className="px-3 py-3">{a.signature ? <a href={explorerTx(a.signature)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium hover:underline">View on Explorer <ExternalLink className="h-3 w-3" /></a> : "—"}</td>
                 </tr>
               ))}
             </tbody>

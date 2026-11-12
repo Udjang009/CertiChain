@@ -71,10 +71,10 @@ function NewCert() {
       const cert: Certificate = { ...base, issuer: ISSUER, fileName: file?.name, status: "valid", hash, txId: r.signature, wallet, timestamp: r.blockTime ?? new Date().toISOString() };
       certStore.add(cert);
       setStep(7); setDone(cert);
-      toast.success(`Sertifikat ${code} terkonfirmasi di Devnet`, { description: `Biaya jaringan ${r.fee.toFixed(6)} SOL` });
+      toast.success(`Sertifikat ${code} terkonfirmasi di Devnet`, { description: `Transaction confirmed · biaya ${r.fee.toFixed(6)} SOL · saldo ${r.before.toFixed(6)} → ${r.after.toFixed(6)} SOL` });
     } catch (e) {
       setStep(-1);
-      toast.error(e instanceof Error ? e.message : "Transaksi gagal");
+      toast.error(e instanceof Error && (e as {kind?:string}).kind === "rejected" ? "Transaction rejected" : "Transaction failed", { description: e instanceof Error ? e.message : undefined });
     }
   }
 

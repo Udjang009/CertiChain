@@ -57,13 +57,15 @@ function isRejection(e: unknown) {
 }
 
 /** Sends a memo transaction signed by Phantom and waits for RPC confirmation. Only the network fee is paid. */
-export async function sendMemo(address: string, memo: string) {
+export async function sendMemo(address: string, memo: string, onAwaitingApproval?: () => void) {
   const provider = getPhantom();
   if (!provider) throw new TxError("failed", "Phantom tidak terpasang. Pasang ekstensi Phantom lalu buka aplikasi di tab baru.");
   const { Connection, PublicKey, Transaction, TransactionInstruction, Buffer } = await web3();
   const conn = new Connection(DEVNET_RPC, "confirmed");
   const payer = new PublicKey(address);
+  if (address !== EXPECTED_WALLET) throw new TxError("failed", "Wallet yang terhubung bukan wallet CertiChain yang ditentukan.");
   const before = await conn.getBalance(payer);
+  if (before < 10000) throw new TxError("failed", "Insufficient SOL balance: saldo Devnet tidak cukup untuk biaya jaringan. Isi di faucet.solana.com.");
   const tx = new Transaction().add(new TransactionInstruction({
     keys: [{ pubkey: payer, isSigner: true, isWritable: true }],
     programId: new PublicKey(MEMO_PROGRAM),
@@ -74,6 +76,7 @@ export async function sendMemo(address: string, memo: string) {
   tx.feePayer = payer;
 
   let signature: string;
+  onAwaitingApproval?.();
   try {
     ({ signature } = await provider.signAndSendTransaction(tx));
   } catch (e) {
@@ -170,7 +173,10 @@ export async function issueCertificateOnChain(opts: { code: string; hash: string
     wallet: opts.wallet, signature: "", blockTime: null, network: NETWORK, status: "pending",
   });
   try {
-    const r = await sendMemo(opts.wallet, issueMemo(opts.code, opts.hash));
+    const { toast } = await import("sonner");
+    const tid = "tx-approval";
+    const r = await sendMemo(opts.wallet, issueMemo(opts.code, opts.hash), () => toast.loading("Transaction awaiting approval — setujui di Phantom", { id: tid }))
+      .finally(() => toast.dismiss(tid));
     activityStore.update(id, { status: "confirmed", signature: r.signature, blockTime: r.blockTime, fee: r.fee, balanceBefore: r.before, balanceAfter: r.after });
     return r;
   } catch (e) {
