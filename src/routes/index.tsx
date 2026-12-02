@@ -3,6 +3,7 @@ import { ShieldCheck, Hash, Clock, Wallet, Receipt, User, FileText, Database, Ar
 import { Button } from "@/components/ui/button";
 import { SiteNav } from "@/components/certichain/SiteNav";
 import { WalletButton } from "@/components/certichain/common";
+import { shorten, useCertificates } from "@/lib/certs";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -11,6 +12,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Terbitkan dan verifikasi sertifikat kegiatan kampus dengan bukti integritas blockchain (Solana Devnet)." },
       { property: "og:title", content: "CertiChain — Verifikasi Sertifikat Kampus Berbasis Web3" },
       { property: "og:description", content: "Bukti hash, timestamp, dan transaction ID on-chain; data pribadi tetap off-chain." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Landing,
@@ -26,6 +29,10 @@ const offChain = [
 ];
 
 function Landing() {
+  const cert = useCertificates()[0];
+  const proof = cert?.status === "valid" && cert.hash && cert.txId ? cert : null;
+  const badgeLabel = proof ? "VERIFIED" : cert?.status === "invalid" ? "NOT VERIFIED" : "PENDING";
+  const badgeClass = proof ? "bg-success/15 text-success" : cert?.status === "invalid" ? "bg-destructive/10 text-destructive" : "bg-warning/20 text-foreground";
   return (
     <div className="min-h-screen">
       <SiteNav />
@@ -52,13 +59,13 @@ function Landing() {
           </div>
           <div className="card-surface relative self-center p-6">
             <div className="flex items-center justify-between">
-              <code className="font-mono text-xs text-muted-foreground">CC-2026-0001</code>
-              <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">VERIFIED</span>
+              <code className="font-mono text-xs text-muted-foreground">{cert?.code ?? "—"}</code>
+              <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badgeClass}`}>{badgeLabel}</span>
             </div>
-            <div className="mt-4 font-display text-2xl font-bold">Seminar Nasional AI 2026</div>
-            <div className="text-sm text-muted-foreground">Biro Kemahasiswaan Universitas Demo</div>
+            <div className="mt-4 font-display text-2xl font-bold">{cert?.activity ?? "Belum ada sertifikat"}</div>
+            <div className="text-sm text-muted-foreground">{cert?.issuer ?? "CertiChain"}</div>
             <div className="mt-6 space-y-3 rounded-lg bg-ink p-4 text-ink-foreground">
-              {[["hash", "9f2c…e81a"], ["tx", "4Nd1…Kp9w"], ["wallet", "7xKX…gAsU"], ["block time", "2026-01-15 09:30"]].map(([k, v]) => (
+              {[["hash", proof ? shorten(proof.hash, 8, 6) : "—"], ["tx", proof ? shorten(proof.txId, 6, 6) : "—"], ["wallet", proof ? shorten(proof.wallet, 6, 6) : "—"], ["confirmed", proof?.timestamp || "—"]].map(([k, v]) => (
                 <div key={k} className="flex justify-between font-mono text-xs">
                   <span className="opacity-60">{k}</span><span className="text-chain">{v}</span>
                 </div>
@@ -94,7 +101,7 @@ function Landing() {
           <Button variant="hero" size="lg" asChild><Link to="/verify">Coba verifikasi sekarang <ArrowRight /></Link></Button>
         </div>
       </section>
-      <footer className="border-t py-8 text-center text-xs text-muted-foreground">CertiChain · prototype akademik dengan data sintetis. Tidak ada transaksi nyata.</footer>
+      <footer className="border-t py-8 text-center text-xs text-muted-foreground">Data contoh tetap lokal. Transaksi Devnet hanya dikirim setelah disetujui di Phantom; wallet penerbit membayar biaya jaringan.</footer>
     </div>
   );
 }

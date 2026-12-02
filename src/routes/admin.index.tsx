@@ -1,11 +1,14 @@
+import { useCallback, useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { FileStack, ShieldCheck, Hourglass, Send, Plus } from "lucide-react";
+import { ExternalLink, FileStack, ShieldCheck, Hourglass, Send, Plus, RefreshCw, Wallet } from "lucide-react";
+import { toast } from "sonner";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { DashboardShell } from "@/components/certichain/DashboardShell";
 import { StatCard, StatusBadge } from "@/components/certichain/common";
 import { adminNav } from "@/components/certichain/nav";
-import { formatDate, shorten, useCertificates } from "@/lib/certs";
+import { formatDate, shorten, useCertificates, useWallet } from "@/lib/certs";
+import { explorerAddr, getBalance, NETWORK } from "@/lib/solana";
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({
@@ -14,6 +17,8 @@ export const Route = createFileRoute("/admin/")({
       { name: "description", content: "Statistik penerbitan dan status sertifikat kegiatan kampus." },
       { property: "og:title", content: "Dashboard Admin — CertiChain" },
       { property: "og:description", content: "Kelola dan pantau penerbitan sertifikat." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AdminDashboard,
@@ -23,6 +28,14 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "
 
 function AdminDashboard() {
   const certs = useCertificates();
+  const wallet = useWallet();
+  const [balance, setBalance] = useState<number | null>(null);
+  const refreshBalance = useCallback(async () => {
+    if (!wallet) { setBalance(null); return; }
+    try { setBalance(await getBalance(wallet)); }
+    catch { toast.error("Gagal membaca saldo Devnet"); }
+  }, [wallet]);
+  useEffect(() => { void refreshBalance(); }, [refreshBalance]);
   const valid = certs.filter((c) => c.status === "valid").length;
   const pending = certs.filter((c) => c.status === "pending").length;
   const invalid = certs.filter((c) => c.status === "invalid").length;
@@ -42,6 +55,21 @@ function AdminDashboard() {
         <StatCard label="Sertifikat Valid" value={valid} icon={ShieldCheck} tone="success" />
         <StatCard label="Menunggu Verifikasi" value={pending} icon={Hourglass} tone="warning" />
         <StatCard label="Total Penerbitan" value={issued} icon={Send} tone="chain" />
+      </div>
+      <div className="card-surface flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground"><Wallet className="h-5 w-5" /></span>
+          <div className="min-w-0">
+            <div className="text-sm font-medium">Wallet penerbit · {NETWORK}</div>
+            {wallet ? <a href={explorerAddr(wallet)} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:underline">{shorten(wallet, 6, 6)} <ExternalLink className="h-3 w-3" /></a>
+              : <div className="mt-1 text-xs text-muted-foreground">Belum terhubung</div>}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="font-display text-xl font-bold">{wallet ? balance === null ? "Memuat saldo…" : `${balance.toFixed(6)} SOL` : "—"}</div>
+          <Button variant="outline" size="sm" onClick={() => void refreshBalance()} disabled={!wallet}><RefreshCw /> Perbarui saldo</Button>
+          <Button variant="outline" size="sm" asChild><Link to="/admin/activity">Riwayat wallet</Link></Button>
+        </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
         <div className="card-surface p-5">

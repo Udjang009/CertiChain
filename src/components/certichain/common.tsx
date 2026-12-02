@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { shorten, useWallet, walletStore, type CertStatus } from "@/lib/certs";
-import { EXPECTED_WALLET } from "@/lib/solana";
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
@@ -48,10 +47,7 @@ export function WalletButton({ variant = "hero" as "hero" | "outline" | "ink" })
     <Button variant={variant} size="sm" onClick={async () => {
       try {
         const w = await walletStore.connect();
-        if (w !== EXPECTED_WALLET) {
-          await walletStore.disconnect();
-          toast.error("Wallet yang digunakan bukan wallet CertiChain yang ditentukan", { description: `Terdeteksi ${shorten(w, 6, 6)}. Pilih akun ${shorten(EXPECTED_WALLET, 6, 6)} di Phantom.` });
-        } else toast.success("Wallet connected successfully · Solana Devnet", { description: shorten(w, 6, 6) });
+        toast.success("Wallet connected successfully · Solana Devnet", { description: shorten(w, 6, 6) });
       } catch (e) { toast.error(e instanceof Error ? e.message : "Gagal menghubungkan wallet"); }
     }}>
       <Wallet /> Connect Phantom

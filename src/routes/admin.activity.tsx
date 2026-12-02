@@ -40,7 +40,7 @@ function ActivityPage() {
     if (!wallet) { setBalance(null); return; }
     try { setBalance(await getBalance(wallet)); } catch { toast.error("Gagal membaca saldo Devnet"); }
   }, [wallet]);
-  useEffect(() => { void refresh(); }, [refresh, acts.length]);
+  useEffect(() => { void refresh(); }, [refresh, acts]);
 
   const confirmed = acts.filter((a) => a.status === "confirmed");
   const totalFee = confirmed.reduce((s, a) => s + (a.fee ?? 0), 0);

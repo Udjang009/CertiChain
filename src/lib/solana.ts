@@ -8,6 +8,7 @@ import { useSyncExternalStore } from "react";
 export const NETWORK = "Solana Devnet";
 export const DEVNET_RPC = "https://api.devnet.solana.com";
 export const EXPECTED_WALLET = "5FRgsVonKt8rgaFyCi8RcwVP2cEcWyR265HrfdkHDz2Y";
+export const isExpectedWallet = (address: string) => address === EXPECTED_WALLET;
 const MEMO_PROGRAM = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
 export const explorerTx = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
 export const explorerAddr = (a: string) => `https://explorer.solana.com/address/${a}?cluster=devnet`;
@@ -63,7 +64,7 @@ export async function sendMemo(address: string, memo: string, onAwaitingApproval
   const { Connection, PublicKey, Transaction, TransactionInstruction, Buffer } = await web3();
   const conn = new Connection(DEVNET_RPC, "confirmed");
   const payer = new PublicKey(address);
-  if (address !== EXPECTED_WALLET) throw new TxError("failed", "Wallet yang terhubung bukan wallet CertiChain yang ditentukan.");
+  if (!isExpectedWallet(address)) throw new TxError("failed", "Wallet yang terhubung bukan wallet CertiChain yang ditentukan.");
   const before = await conn.getBalance(payer);
   if (before < 10000) throw new TxError("failed", "Insufficient SOL balance: saldo Devnet tidak cukup untuk biaya jaringan. Isi di faucet.solana.com.");
   const tx = new Transaction().add(new TransactionInstruction({

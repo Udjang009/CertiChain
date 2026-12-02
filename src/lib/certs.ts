@@ -135,26 +135,56 @@ export const walletStore = {
     wl.add(l);
     queueMicrotask(async () => {
       if (wired) return; wired = true;
-      const { getPhantom } = await import("./solana");
+      const { getPhantom, isExpectedWallet, EXPECTED_WALLET } = await import("./solana");
       const p = getPhantom();
       if (!p) return;
       p.on("disconnect", () => setWallet(null));
-      p.on("accountChanged", (pk) => setWallet(pk ? String(pk) : null));
-      try { const r = await p.connect({ onlyIfTrusted: true }); setWallet(r.publicKey.toString()); } catch { /* not trusted yet */ }
+      p.on("accountChanged", (pk) => {
+        const address = pk ? String(pk) : null;
+        if (!address) { setWallet(null); return; }
+        if (!isExpectedWallet(address)) {
+          const wasConnected = wallet !== null;
+          setWallet(null);
+          void p.disconnect().catch(() => undefined);
+          if (wasConnected) {
+            void import("sonner").then(({ toast }) => toast.error("Wallet yang digunakan bukan wallet CertiChain yang ditentukan", {
+              description: `Pilih akun ${EXPECTED_WALLET.slice(0, 6)}…${EXPECTED_WALLET.slice(-6)} di Phantom.`,
+            }));
+          }
+          return;
+        }
+        setWallet(address);
+      });
+      try {
+        const r = await p.connect({ onlyIfTrusted: true });
+        const address = r.publicKey.toString();
+        if (!isExpectedWallet(address)) {
+          setWallet(null);
+          await p.disconnect().catch(() => undefined);
+          return;
+        }
+        setWallet(address);
+      } catch { /* not trusted yet */ }
     });
     return () => wl.delete(l);
   },
   get: () => wallet,
   async connect() {
-    const { getPhantom } = await import("./solana");
+    const { getPhantom, isExpectedWallet, EXPECTED_WALLET } = await import("./solana");
     const p = getPhantom();
     if (!p) {
       window.open("https://phantom.app/", "_blank", "noopener");
       throw new Error("Phantom belum terpasang. Buka aplikasi di tab baru dengan ekstensi Phantom aktif.");
     }
     const r = await p.connect();
-    setWallet(r.publicKey.toString());
-    return wallet!;
+    const address = r.publicKey.toString();
+    if (!isExpectedWallet(address)) {
+      setWallet(null);
+      await p.disconnect().catch(() => undefined);
+      throw new Error(`Wallet yang digunakan bukan wallet CertiChain yang ditentukan. Pilih ${EXPECTED_WALLET}.`);
+    }
+    setWallet(address);
+    return address;
   },
   async disconnect() {
     const { getPhantom } = await import("./solana");

@@ -14,6 +14,8 @@ export const Route = createFileRoute("/student/")({
       { name: "description", content: "Lihat sertifikat kegiatan milik mahasiswa beserta bukti blockchain dan QR verifikasi." },
       { property: "og:title", content: "Sertifikat Saya — CertiChain" },
       { property: "og:description", content: "Dashboard mahasiswa CertiChain." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Student,

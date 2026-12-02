@@ -15,9 +15,11 @@ export const Route = createFileRoute("/admin/new")({
   head: () => ({
     meta: [
       { title: "Tambah Sertifikat — CertiChain" },
-      { name: "description", content: "Terbitkan sertifikat dummy dan simulasikan pencatatan hash ke blockchain." },
+      { name: "description", content: "Terbitkan sertifikat dan catat hash-nya ke Solana Devnet setelah persetujuan Phantom." },
       { property: "og:title", content: "Tambah Sertifikat — CertiChain" },
-      { property: "og:description", content: "Form penerbitan sertifikat dengan simulasi Solana Devnet." },
+      { property: "og:description", content: "Penerbitan sertifikat dengan transaksi Memo nyata di Solana Devnet." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: NewCert,
@@ -68,7 +70,7 @@ function NewCert() {
       setStep(3);
       setStep(4);
       setStep(5);
-      const cert: Certificate = { ...base, issuer: ISSUER, fileName: file?.name, status: "valid", hash, txId: r.signature, wallet, timestamp: r.blockTime ?? new Date().toISOString() };
+      const cert: Certificate = { ...base, issuer: ISSUER, fileName: file?.name, status: "valid", hash, txId: r.signature, wallet, timestamp: r.blockTime ?? "" };
       certStore.add(cert);
       setStep(7); setDone(cert);
       toast.success(`Sertifikat ${code} terkonfirmasi di Devnet`, { description: `Transaction confirmed · biaya ${r.fee.toFixed(6)} SOL · saldo ${r.before.toFixed(6)} → ${r.after.toFixed(6)} SOL` });

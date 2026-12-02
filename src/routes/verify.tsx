@@ -15,6 +15,8 @@ export const Route = createFileRoute("/verify")({
       { name: "description", content: "Periksa keaslian sertifikat kegiatan kampus dengan kode sertifikat." },
       { property: "og:title", content: "Verifikasi Sertifikat — CertiChain" },
       { property: "og:description", content: "Cek status, hash, dan transaction ID sertifikat secara publik." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: VerifyPage,
@@ -74,7 +76,7 @@ function VerifyPage() {
                   <Field k="Nama kegiatan" v={result.cert.activity} />
                   <Field k="Tanggal penerbitan" v={formatDate(result.cert.issueDate)} />
                   <Field k="Penerbit" v={result.cert.issuer} />
-                  <Field k="Waktu blok (Devnet)" v={result.blockTime ?? result.cert.timestamp} mono />
+                  <Field k="Waktu blok (Devnet)" v={(result.blockTime ?? result.cert.timestamp) || "—"} mono />
                   <CopyHash label="Wallet penerbit" value={result.cert.wallet} />
                   <div className="sm:col-span-2"><CopyHash label="Hash sertifikat" value={result.cert.hash} /></div>
                   <div className="sm:col-span-2"><CopyHash label="Transaction signature" value={result.cert.txId} /></div>

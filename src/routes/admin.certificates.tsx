@@ -20,6 +20,8 @@ export const Route = createFileRoute("/admin/certificates")({
       { name: "description", content: "Cari, filter, dan periksa bukti blockchain setiap sertifikat." },
       { property: "og:title", content: "Daftar Sertifikat — CertiChain" },
       { property: "og:description", content: "Tabel sertifikat dengan hash dan transaction ID." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: CertList,
@@ -43,7 +45,7 @@ function CertList() {
     try {
       const hash = await sha256(certPayload(c));
       const r = await issueCertificateOnChain({ code: c.code, hash, wallet, type: "Pencatatan sertifikat" });
-      certStore.update(c.code, { hash, txId: r.signature, wallet, timestamp: r.blockTime ?? new Date().toISOString(), status: "valid" });
+      certStore.update(c.code, { hash, txId: r.signature, wallet, timestamp: r.blockTime ?? "", status: "valid" });
       toast.success(`${c.code} terkonfirmasi di Devnet`, { description: `Transaction confirmed · biaya ${r.fee.toFixed(6)} SOL · saldo ${r.before.toFixed(6)} → ${r.after.toFixed(6)} SOL` });
     } catch (e) { toast.error(e instanceof Error && (e as {kind?:string}).kind === "rejected" ? "Transaction rejected" : "Transaction failed", { description: e instanceof Error ? e.message : undefined }); }
     finally { setBusyCode(null); }
